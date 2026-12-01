@@ -21,6 +21,7 @@ export type Database = {
           status: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           reason: string
@@ -46,6 +47,7 @@ export type Database = {
           openrouter_models: string[]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           custom_api_key?: string | null
           custom_base_url?: string | null
@@ -77,6 +79,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           course_id: string
           created_at?: string
@@ -102,6 +105,7 @@ export type Database = {
           equivalent_book_id: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           book_id: string
           created_at?: string
@@ -141,6 +145,7 @@ export type Database = {
           title: string | null
           uploaded_by: string | null
         }
+        ComputedFields: never
         Insert: {
           book_id: string
           created_at?: string
@@ -178,6 +183,7 @@ export type Database = {
           question: string
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           book_id: string
           created_at?: string
@@ -216,6 +222,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           category_id?: string | null
           course_id: string
@@ -265,6 +272,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -302,6 +310,7 @@ export type Database = {
           updated_at: string
           visible: boolean
         }
+        ComputedFields: never
         Insert: {
           body_ar?: string | null
           body_en?: string | null
@@ -350,6 +359,7 @@ export type Database = {
           source: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -397,6 +407,7 @@ export type Database = {
           updated_at: string
           video_embed: string | null
         }
+        ComputedFields: never
         Insert: {
           audio_url?: string | null
           book_id?: string | null
@@ -461,6 +472,7 @@ export type Database = {
           phone: string
           purpose: string
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           code_hash: string
@@ -492,6 +504,7 @@ export type Database = {
           phone: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           full_name?: string | null
@@ -519,6 +532,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           created_at?: string
@@ -558,6 +572,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           book_id?: string | null
@@ -615,6 +630,7 @@ export type Database = {
           value_en: string | null
           value_fa: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           key: string
@@ -648,6 +664,7 @@ export type Database = {
           sender: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           api_key?: string | null
           auth_mode?: string
@@ -685,6 +702,7 @@ export type Database = {
           id: string
           teacher_id: string
         }
+        ComputedFields: never
         Insert: {
           book_id: string
           created_at?: string
@@ -714,6 +732,7 @@ export type Database = {
           id: string
           teacher_id: string
         }
+        ComputedFields: never
         Insert: {
           course_id: string
           created_at?: string
@@ -743,6 +762,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           badge_key: string
           earned_at?: string
@@ -770,6 +790,7 @@ export type Database = {
           user_id: string
           xp_awarded: number
         }
+        ComputedFields: never
         Insert: {
           ai_feedback?: string | null
           correct_answer?: string | null
@@ -807,6 +828,7 @@ export type Database = {
           user_id: string
           xp_earned: number
         }
+        ComputedFields: never
         Insert: {
           completed_at?: string | null
           created_at?: string
@@ -836,6 +858,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -865,6 +888,7 @@ export type Database = {
           weekly_reset_at: string
           weekly_xp: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           current_streak?: number
