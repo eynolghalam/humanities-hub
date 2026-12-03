@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as PublicRouteRouteImport } from './routes/_public/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as Char91DotmcpChar93ListToolsRouteImport } from './routes/[.mcp]/list-tools'
@@ -30,10 +31,10 @@ import { Route as AuthenticatedAdminHomepageRouteImport } from './routes/_authen
 import { Route as AuthenticatedAdminProgressRouteImport } from './routes/_authenticated/admin.progress'
 import { Route as AuthenticatedAdminSmsRouteImport } from './routes/_authenticated/admin.sms'
 import { Route as AuthenticatedAdminUsersRouteImport } from './routes/_authenticated/admin.users'
-import { Route as AuthenticatedBooksBookIdRouteImport } from './routes/_authenticated/books.$bookId'
-import { Route as AuthenticatedCoursesIndexRouteImport } from './routes/_authenticated/courses.index'
-import { Route as AuthenticatedCoursesCourseIdRouteImport } from './routes/_authenticated/courses.$courseId'
-import { Route as AuthenticatedLessonsLessonIdRouteImport } from './routes/_authenticated/lessons.$lessonId'
+import { Route as PublicBooksBookIdRouteImport } from './routes/_public/books.$bookId'
+import { Route as PublicCoursesIndexRouteImport } from './routes/_public/courses.index'
+import { Route as PublicCoursesCourseIdRouteImport } from './routes/_public/courses.$courseId'
+import { Route as PublicLessonsLessonIdRouteImport } from './routes/_public/lessons.$lessonId'
 import { Route as AuthenticatedAdminBooksBookIdRouteImport } from './routes/_authenticated/admin.books.$bookId'
 import { Route as AuthenticatedAdminCoursesCourseIdRouteImport } from './routes/_authenticated/admin.courses.$courseId'
 import { Route as AuthenticatedBooksBookIdExamsRouteImport } from './routes/_authenticated/books_.$bookId.exams'
@@ -45,6 +46,10 @@ const IndexRoute = IndexRouteImport.update({
 } as any)
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PublicRouteRoute = PublicRouteRouteImport.update({
+  id: '/_public',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -147,30 +152,26 @@ const AuthenticatedAdminUsersRoute = AuthenticatedAdminUsersRouteImport.update({
   path: '/admin/users',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedBooksBookIdRoute =
-  AuthenticatedBooksBookIdRouteImport.update({
-    id: '/books/$bookId',
-    path: '/books/$bookId',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedCoursesIndexRoute =
-  AuthenticatedCoursesIndexRouteImport.update({
-    id: '/courses/',
-    path: '/courses/',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedCoursesCourseIdRoute =
-  AuthenticatedCoursesCourseIdRouteImport.update({
-    id: '/courses/$courseId',
-    path: '/courses/$courseId',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
-const AuthenticatedLessonsLessonIdRoute =
-  AuthenticatedLessonsLessonIdRouteImport.update({
-    id: '/lessons/$lessonId',
-    path: '/lessons/$lessonId',
-    getParentRoute: () => AuthenticatedRouteRoute,
-  } as any)
+const PublicBooksBookIdRoute = PublicBooksBookIdRouteImport.update({
+  id: '/books/$bookId',
+  path: '/books/$bookId',
+  getParentRoute: () => PublicRouteRoute,
+} as any)
+const PublicCoursesIndexRoute = PublicCoursesIndexRouteImport.update({
+  id: '/courses/',
+  path: '/courses/',
+  getParentRoute: () => PublicRouteRoute,
+} as any)
+const PublicCoursesCourseIdRoute = PublicCoursesCourseIdRouteImport.update({
+  id: '/courses/$courseId',
+  path: '/courses/$courseId',
+  getParentRoute: () => PublicRouteRoute,
+} as any)
+const PublicLessonsLessonIdRoute = PublicLessonsLessonIdRouteImport.update({
+  id: '/lessons/$lessonId',
+  path: '/lessons/$lessonId',
+  getParentRoute: () => PublicRouteRoute,
+} as any)
 const AuthenticatedAdminBooksBookIdRoute =
   AuthenticatedAdminBooksBookIdRouteImport.update({
     id: '/admin/books/$bookId',
@@ -210,11 +211,11 @@ export interface FileRoutesByFullPath {
   '/admin/progress': typeof AuthenticatedAdminProgressRoute
   '/admin/sms': typeof AuthenticatedAdminSmsRoute
   '/admin/users': typeof AuthenticatedAdminUsersRoute
-  '/books/$bookId': typeof AuthenticatedBooksBookIdRoute
-  '/courses/$courseId': typeof AuthenticatedCoursesCourseIdRoute
-  '/lessons/$lessonId': typeof AuthenticatedLessonsLessonIdRoute
+  '/books/$bookId': typeof PublicBooksBookIdRoute
+  '/courses/$courseId': typeof PublicCoursesCourseIdRoute
+  '/lessons/$lessonId': typeof PublicLessonsLessonIdRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
-  '/courses/': typeof AuthenticatedCoursesIndexRoute
+  '/courses/': typeof PublicCoursesIndexRoute
   '/admin/books/$bookId': typeof AuthenticatedAdminBooksBookIdRoute
   '/admin/courses/$courseId': typeof AuthenticatedAdminCoursesCourseIdRoute
   '/books/$bookId/exams': typeof AuthenticatedBooksBookIdExamsRoute
@@ -239,11 +240,11 @@ export interface FileRoutesByTo {
   '/admin/progress': typeof AuthenticatedAdminProgressRoute
   '/admin/sms': typeof AuthenticatedAdminSmsRoute
   '/admin/users': typeof AuthenticatedAdminUsersRoute
-  '/books/$bookId': typeof AuthenticatedBooksBookIdRoute
-  '/courses/$courseId': typeof AuthenticatedCoursesCourseIdRoute
-  '/lessons/$lessonId': typeof AuthenticatedLessonsLessonIdRoute
+  '/books/$bookId': typeof PublicBooksBookIdRoute
+  '/courses/$courseId': typeof PublicCoursesCourseIdRoute
+  '/lessons/$lessonId': typeof PublicLessonsLessonIdRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
-  '/courses': typeof AuthenticatedCoursesIndexRoute
+  '/courses': typeof PublicCoursesIndexRoute
   '/admin/books/$bookId': typeof AuthenticatedAdminBooksBookIdRoute
   '/admin/courses/$courseId': typeof AuthenticatedAdminCoursesCourseIdRoute
   '/books/$bookId/exams': typeof AuthenticatedBooksBookIdExamsRoute
@@ -252,6 +253,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/_public': typeof PublicRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/mcp': typeof McpRoute
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
@@ -270,11 +272,11 @@ export interface FileRoutesById {
   '/_authenticated/admin/progress': typeof AuthenticatedAdminProgressRoute
   '/_authenticated/admin/sms': typeof AuthenticatedAdminSmsRoute
   '/_authenticated/admin/users': typeof AuthenticatedAdminUsersRoute
-  '/_authenticated/books/$bookId': typeof AuthenticatedBooksBookIdRoute
-  '/_authenticated/courses/$courseId': typeof AuthenticatedCoursesCourseIdRoute
-  '/_authenticated/lessons/$lessonId': typeof AuthenticatedLessonsLessonIdRoute
+  '/_public/books/$bookId': typeof PublicBooksBookIdRoute
+  '/_public/courses/$courseId': typeof PublicCoursesCourseIdRoute
+  '/_public/lessons/$lessonId': typeof PublicLessonsLessonIdRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
-  '/_authenticated/courses/': typeof AuthenticatedCoursesIndexRoute
+  '/_public/courses/': typeof PublicCoursesIndexRoute
   '/_authenticated/admin/books/$bookId': typeof AuthenticatedAdminBooksBookIdRoute
   '/_authenticated/admin/courses/$courseId': typeof AuthenticatedAdminCoursesCourseIdRoute
   '/_authenticated/books_/$bookId/exams': typeof AuthenticatedBooksBookIdExamsRoute
@@ -342,6 +344,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/_authenticated'
+    | '/_public'
     | '/auth'
     | '/mcp'
     | '/.mcp/list-tools'
@@ -360,11 +363,11 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/progress'
     | '/_authenticated/admin/sms'
     | '/_authenticated/admin/users'
-    | '/_authenticated/books/$bookId'
-    | '/_authenticated/courses/$courseId'
-    | '/_authenticated/lessons/$lessonId'
+    | '/_public/books/$bookId'
+    | '/_public/courses/$courseId'
+    | '/_public/lessons/$lessonId'
     | '/_authenticated/admin/'
-    | '/_authenticated/courses/'
+    | '/_public/courses/'
     | '/_authenticated/admin/books/$bookId'
     | '/_authenticated/admin/courses/$courseId'
     | '/_authenticated/books_/$bookId/exams'
@@ -373,6 +376,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  PublicRouteRoute: typeof PublicRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   McpRoute: typeof McpRoute
   Char91DotmcpChar93ListToolsRoute: typeof Char91DotmcpChar93ListToolsRoute
@@ -398,6 +402,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_public': {
+      id: '/_public'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof PublicRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -533,33 +544,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminUsersRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/books/$bookId': {
-      id: '/_authenticated/books/$bookId'
+    '/_public/books/$bookId': {
+      id: '/_public/books/$bookId'
       path: '/books/$bookId'
       fullPath: '/books/$bookId'
-      preLoaderRoute: typeof AuthenticatedBooksBookIdRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+      preLoaderRoute: typeof PublicBooksBookIdRouteImport
+      parentRoute: typeof PublicRouteRoute
     }
-    '/_authenticated/courses/': {
-      id: '/_authenticated/courses/'
+    '/_public/courses/': {
+      id: '/_public/courses/'
       path: '/courses'
       fullPath: '/courses/'
-      preLoaderRoute: typeof AuthenticatedCoursesIndexRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+      preLoaderRoute: typeof PublicCoursesIndexRouteImport
+      parentRoute: typeof PublicRouteRoute
     }
-    '/_authenticated/courses/$courseId': {
-      id: '/_authenticated/courses/$courseId'
+    '/_public/courses/$courseId': {
+      id: '/_public/courses/$courseId'
       path: '/courses/$courseId'
       fullPath: '/courses/$courseId'
-      preLoaderRoute: typeof AuthenticatedCoursesCourseIdRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+      preLoaderRoute: typeof PublicCoursesCourseIdRouteImport
+      parentRoute: typeof PublicRouteRoute
     }
-    '/_authenticated/lessons/$lessonId': {
-      id: '/_authenticated/lessons/$lessonId'
+    '/_public/lessons/$lessonId': {
+      id: '/_public/lessons/$lessonId'
       path: '/lessons/$lessonId'
       fullPath: '/lessons/$lessonId'
-      preLoaderRoute: typeof AuthenticatedLessonsLessonIdRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+      preLoaderRoute: typeof PublicLessonsLessonIdRouteImport
+      parentRoute: typeof PublicRouteRoute
     }
     '/_authenticated/admin/books/$bookId': {
       id: '/_authenticated/admin/books/$bookId'
@@ -595,11 +606,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminProgressRoute: typeof AuthenticatedAdminProgressRoute
   AuthenticatedAdminSmsRoute: typeof AuthenticatedAdminSmsRoute
   AuthenticatedAdminUsersRoute: typeof AuthenticatedAdminUsersRoute
-  AuthenticatedBooksBookIdRoute: typeof AuthenticatedBooksBookIdRoute
-  AuthenticatedCoursesCourseIdRoute: typeof AuthenticatedCoursesCourseIdRoute
-  AuthenticatedLessonsLessonIdRoute: typeof AuthenticatedLessonsLessonIdRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
-  AuthenticatedCoursesIndexRoute: typeof AuthenticatedCoursesIndexRoute
   AuthenticatedAdminBooksBookIdRoute: typeof AuthenticatedAdminBooksBookIdRoute
   AuthenticatedAdminCoursesCourseIdRoute: typeof AuthenticatedAdminCoursesCourseIdRoute
   AuthenticatedBooksBookIdExamsRoute: typeof AuthenticatedBooksBookIdExamsRoute
@@ -615,11 +622,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminProgressRoute: AuthenticatedAdminProgressRoute,
   AuthenticatedAdminSmsRoute: AuthenticatedAdminSmsRoute,
   AuthenticatedAdminUsersRoute: AuthenticatedAdminUsersRoute,
-  AuthenticatedBooksBookIdRoute: AuthenticatedBooksBookIdRoute,
-  AuthenticatedCoursesCourseIdRoute: AuthenticatedCoursesCourseIdRoute,
-  AuthenticatedLessonsLessonIdRoute: AuthenticatedLessonsLessonIdRoute,
   AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
-  AuthenticatedCoursesIndexRoute: AuthenticatedCoursesIndexRoute,
   AuthenticatedAdminBooksBookIdRoute: AuthenticatedAdminBooksBookIdRoute,
   AuthenticatedAdminCoursesCourseIdRoute:
     AuthenticatedAdminCoursesCourseIdRoute,
@@ -629,9 +632,28 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
 const AuthenticatedRouteRouteWithChildren =
   AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
+interface PublicRouteRouteChildren {
+  PublicBooksBookIdRoute: typeof PublicBooksBookIdRoute
+  PublicCoursesCourseIdRoute: typeof PublicCoursesCourseIdRoute
+  PublicLessonsLessonIdRoute: typeof PublicLessonsLessonIdRoute
+  PublicCoursesIndexRoute: typeof PublicCoursesIndexRoute
+}
+
+const PublicRouteRouteChildren: PublicRouteRouteChildren = {
+  PublicBooksBookIdRoute: PublicBooksBookIdRoute,
+  PublicCoursesCourseIdRoute: PublicCoursesCourseIdRoute,
+  PublicLessonsLessonIdRoute: PublicLessonsLessonIdRoute,
+  PublicCoursesIndexRoute: PublicCoursesIndexRoute,
+}
+
+const PublicRouteRouteWithChildren = PublicRouteRoute._addFileChildren(
+  PublicRouteRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  PublicRouteRoute: PublicRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   McpRoute: McpRoute,
   Char91DotmcpChar93ListToolsRoute: Char91DotmcpChar93ListToolsRoute,

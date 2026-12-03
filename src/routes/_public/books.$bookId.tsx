@@ -8,7 +8,7 @@ import { BookProgressBar } from "@/components/ProgressInline";
 import { BreadcrumbNav } from "@/components/BreadcrumbNav";
 import { QASection } from "@/components/QASection";
 
-export const Route = createFileRoute("/_authenticated/books/$bookId")({
+export const Route = createFileRoute("/_public/books/$bookId")({
   component: BookDetail,
 });
 

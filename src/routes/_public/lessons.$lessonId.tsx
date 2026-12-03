@@ -17,7 +17,7 @@ const sanitizeEmbed = (html: string) =>
     ADD_ATTR: ["allow", "allowfullscreen", "frameborder", "scrolling", "src", "title", "width", "height", "referrerpolicy", "loading"],
   });
 
-export const Route = createFileRoute("/_authenticated/lessons/$lessonId")({
+export const Route = createFileRoute("/_public/lessons/$lessonId")({
   component: LessonView,
 });
 

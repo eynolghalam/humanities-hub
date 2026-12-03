@@ -132,7 +132,7 @@ function Index() {
                   <Link to={primaryTarget}><CirclePlay className="h-5 w-5" />{get("cta_primary", t("start"))}</Link>
                 </Button>
                 <Button asChild size="lg" variant="outline" className="border-primary-foreground/40 bg-transparent text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground">
-                  <Link to={user ? "/journey" : "/auth"}>{get("cta_secondary", "مشاهده مسیر آموزشی")}</Link>
+                  <Link to={user ? "/journey" : "/courses"}>{get("cta_secondary", "مشاهده مسیر آموزشی")}</Link>
                 </Button>
               </div>
             </div>
@@ -178,7 +178,7 @@ function Index() {
             </div>
             <div className="flex flex-col gap-5 lg:col-span-4">
               <article className="flex-1 rounded-lg border border-border bg-card p-6 shadow-soft"><MessageCircleQuestion className="h-7 w-7 text-primary" /><h3 className="mt-5 text-xl font-bold">{editorials[1]?.title}</h3><p className="mt-3 text-sm leading-7 text-muted-foreground">{editorials[1]?.body}</p>{user && <Button asChild variant="link" className="mt-4 px-0"><Link to="/questions">ورود به پرسش و پاسخ <ArrowLeft /></Link></Button>}</article>
-              <article className="rounded-lg bg-primary p-6 text-primary-foreground shadow-elegant"><RouteIcon className="h-7 w-7" /><h3 className="mt-4 text-xl font-bold">{get("journey_title", "مسیر علمی خود را منظم بسازید")}</h3><p className="mt-2 text-sm leading-7 text-primary-foreground/75">{get("journey_body", "از نخستین درس تا پایان هر پایه، پیشرفت خود را گام‌به‌گام دنبال کنید.")}</p><Button asChild className="mt-5 bg-background text-foreground hover:bg-background/90"><Link to={user ? "/journey" : "/auth"}>{get("journey_cta", "مشاهده مسیر آموزشی")}</Link></Button></article>
+              <article className="rounded-lg bg-primary p-6 text-primary-foreground shadow-elegant"><RouteIcon className="h-7 w-7" /><h3 className="mt-4 text-xl font-bold">{get("journey_title", "مسیر علمی خود را منظم بسازید")}</h3><p className="mt-2 text-sm leading-7 text-primary-foreground/75">{get("journey_body", "از نخستین درس تا پایان هر پایه، پیشرفت خود را گام‌به‌گام دنبال کنید.")}</p><Button asChild className="mt-5 bg-background text-foreground hover:bg-background/90"><Link to={user ? "/journey" : "/courses"}>{get("journey_cta", "مشاهده مسیر آموزشی")}</Link></Button></article>
             </div>
           </div>
         </section>

@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { BreadcrumbNav } from "@/components/BreadcrumbNav";
 import { BookCover } from "@/components/BookCover";
 
-export const Route = createFileRoute("/_authenticated/courses/$courseId")({
+export const Route = createFileRoute("/_public/courses/$courseId")({
   head: () => ({ meta: [
     { title: "کتاب‌های پایه | حوزتنا" },
     { name: "description", content: "کتاب‌ها و جلدهای کتاب‌های این پایهٔ آموزشی در حوزتنا." },

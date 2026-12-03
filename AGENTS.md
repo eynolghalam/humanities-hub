@@ -4,4 +4,4 @@
 - Home-screen installation uses manifest-only metadata and browser-native installation prompts, without an app-shell service worker, because offline support is not requested.
 - Uploaded display images are resized and encoded before storage using shared role-specific presets; originals are not stored to avoid unnecessary storage use.
 - Branding uses one site-settings asset bundle for all marks, favicon and a dynamic installation manifest, so an admin update changes every surface.
-- Book-source answering uses an authenticated streaming server route with native Responses image/PDF inputs and server-read, RLS-scoped book text; browser-supplied source text is never trusted.
+- Book-source answering uses an authenticated streaming server route with native Responses image/PDF inputs and server-read, RLS-scoped book text; browser-supplied source text is never trusted.- Course, book and lesson reading pages live under the pathless _public layout (no auth guard); AI, exercises and teacher Q&A prompt sign-in in-page, so guests can read without an account.
