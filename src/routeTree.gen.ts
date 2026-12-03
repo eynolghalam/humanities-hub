@@ -31,6 +31,7 @@ import { Route as AuthenticatedAdminHomepageRouteImport } from './routes/_authen
 import { Route as AuthenticatedAdminProgressRouteImport } from './routes/_authenticated/admin.progress'
 import { Route as AuthenticatedAdminSmsRouteImport } from './routes/_authenticated/admin.sms'
 import { Route as AuthenticatedAdminUsersRouteImport } from './routes/_authenticated/admin.users'
+import { Route as PublicBooksIndexRouteImport } from './routes/_public/books.index'
 import { Route as PublicBooksBookIdRouteImport } from './routes/_public/books.$bookId'
 import { Route as PublicCoursesIndexRouteImport } from './routes/_public/courses.index'
 import { Route as PublicCoursesCourseIdRouteImport } from './routes/_public/courses.$courseId'
@@ -152,6 +153,11 @@ const AuthenticatedAdminUsersRoute = AuthenticatedAdminUsersRouteImport.update({
   path: '/admin/users',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const PublicBooksIndexRoute = PublicBooksIndexRouteImport.update({
+  id: '/books/',
+  path: '/books/',
+  getParentRoute: () => PublicRouteRoute,
+} as any)
 const PublicBooksBookIdRoute = PublicBooksBookIdRouteImport.update({
   id: '/books/$bookId',
   path: '/books/$bookId',
@@ -215,6 +221,7 @@ export interface FileRoutesByFullPath {
   '/courses/$courseId': typeof PublicCoursesCourseIdRoute
   '/lessons/$lessonId': typeof PublicLessonsLessonIdRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
+  '/books/': typeof PublicBooksIndexRoute
   '/courses/': typeof PublicCoursesIndexRoute
   '/admin/books/$bookId': typeof AuthenticatedAdminBooksBookIdRoute
   '/admin/courses/$courseId': typeof AuthenticatedAdminCoursesCourseIdRoute
@@ -244,6 +251,7 @@ export interface FileRoutesByTo {
   '/courses/$courseId': typeof PublicCoursesCourseIdRoute
   '/lessons/$lessonId': typeof PublicLessonsLessonIdRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
+  '/books': typeof PublicBooksIndexRoute
   '/courses': typeof PublicCoursesIndexRoute
   '/admin/books/$bookId': typeof AuthenticatedAdminBooksBookIdRoute
   '/admin/courses/$courseId': typeof AuthenticatedAdminCoursesCourseIdRoute
@@ -276,6 +284,7 @@ export interface FileRoutesById {
   '/_public/courses/$courseId': typeof PublicCoursesCourseIdRoute
   '/_public/lessons/$lessonId': typeof PublicLessonsLessonIdRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
+  '/_public/books/': typeof PublicBooksIndexRoute
   '/_public/courses/': typeof PublicCoursesIndexRoute
   '/_authenticated/admin/books/$bookId': typeof AuthenticatedAdminBooksBookIdRoute
   '/_authenticated/admin/courses/$courseId': typeof AuthenticatedAdminCoursesCourseIdRoute
@@ -307,6 +316,7 @@ export interface FileRouteTypes {
     | '/courses/$courseId'
     | '/lessons/$lessonId'
     | '/admin/'
+    | '/books/'
     | '/courses/'
     | '/admin/books/$bookId'
     | '/admin/courses/$courseId'
@@ -336,6 +346,7 @@ export interface FileRouteTypes {
     | '/courses/$courseId'
     | '/lessons/$lessonId'
     | '/admin'
+    | '/books'
     | '/courses'
     | '/admin/books/$bookId'
     | '/admin/courses/$courseId'
@@ -367,6 +378,7 @@ export interface FileRouteTypes {
     | '/_public/courses/$courseId'
     | '/_public/lessons/$lessonId'
     | '/_authenticated/admin/'
+    | '/_public/books/'
     | '/_public/courses/'
     | '/_authenticated/admin/books/$bookId'
     | '/_authenticated/admin/courses/$courseId'
@@ -544,6 +556,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminUsersRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_public/books/': {
+      id: '/_public/books/'
+      path: '/books'
+      fullPath: '/books/'
+      preLoaderRoute: typeof PublicBooksIndexRouteImport
+      parentRoute: typeof PublicRouteRoute
+    }
     '/_public/books/$bookId': {
       id: '/_public/books/$bookId'
       path: '/books/$bookId'
@@ -636,6 +655,7 @@ interface PublicRouteRouteChildren {
   PublicBooksBookIdRoute: typeof PublicBooksBookIdRoute
   PublicCoursesCourseIdRoute: typeof PublicCoursesCourseIdRoute
   PublicLessonsLessonIdRoute: typeof PublicLessonsLessonIdRoute
+  PublicBooksIndexRoute: typeof PublicBooksIndexRoute
   PublicCoursesIndexRoute: typeof PublicCoursesIndexRoute
 }
 
@@ -643,6 +663,7 @@ const PublicRouteRouteChildren: PublicRouteRouteChildren = {
   PublicBooksBookIdRoute: PublicBooksBookIdRoute,
   PublicCoursesCourseIdRoute: PublicCoursesCourseIdRoute,
   PublicLessonsLessonIdRoute: PublicLessonsLessonIdRoute,
+  PublicBooksIndexRoute: PublicBooksIndexRoute,
   PublicCoursesIndexRoute: PublicCoursesIndexRoute,
 }
 

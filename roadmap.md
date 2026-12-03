@@ -1,5 +1,9 @@
 # Roadmap
 
+- [x] Add public all-books page with course, type and alphabetical sorting
+- [x] Add books navigation and random homepage book cards
+- [x] Verify book browsing and sorting on desktop/mobile
+
 - [ ] Open course, book and lesson text/translation pages to guests
 - [ ] Add optional sign-in confirmation for AI and teacher communication
 - [ ] Verify guest reading and confirmation on desktop/mobile

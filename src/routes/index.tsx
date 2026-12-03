@@ -1,5 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
+import { useEffect, useState } from 'react';
+import { bookCatalogOptions, randomBooks, type CatalogBook } from '@/lib/book-catalog';
+import { CatalogBookCard } from '@/components/CatalogBookCard';
 import { Header } from "@/components/Header";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
@@ -61,6 +64,9 @@ const defaultEditorial = [
 ];
 
 function Index() {
+  const { data: catalog, isPending: booksPending, isError: booksError, refetch: retryBooks } = useQuery(bookCatalogOptions);
+  const [featuredBooks, setFeaturedBooks] = useState<CatalogBook[]>([]);
+  useEffect(() => { if (catalog) setFeaturedBooks(randomBooks(catalog)); }, [catalog]);
   const { t, dir, pick } = useI18n();
   const { user } = useAuth();
   const requestSignIn = useSignInPrompt();
@@ -167,6 +173,14 @@ function Index() {
             })}
             {(courses?.length ?? 0) === 0 && ["ادبیات عرب", "منطق و عقاید", "فقه و اصول"].map((title, index) => <div key={title} className="min-h-48 rounded-lg border border-border bg-card p-6 shadow-soft"><span className="text-4xl font-extrabold text-primary/20">۰{index + 1}</span><h3 className="mt-8 text-xl font-bold">{title}</h3><p className="mt-2 text-sm text-muted-foreground">مجموعه دروس مرحله‌بندی‌شده</p></div>)}
           </div>
+        </section>
+
+        <section className="container mx-auto px-4 pt-20">
+          <div className="mb-7 flex items-end justify-between gap-4">
+            <h2 className="text-2xl font-extrabold md:text-3xl">کتاب‌ها</h2>
+            <Button asChild variant="link" className="shrink-0 px-0 font-bold"><Link to="/books">مشاهده همه <ChevronLeft className={`h-4 w-4 ${dir === 'ltr' ? 'rotate-180' : ''}`} /></Link></Button>
+          </div>
+          {booksPending ? <p className="text-muted-foreground">در حال دریافت کتاب‌ها…</p> : booksError ? <Button variant="outline" onClick={() => retryBooks()}>دریافت دوبارهٔ کتاب‌ها</Button> : <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{featuredBooks.map(book => <CatalogBookCard key={book.id} book={book} />)}</div>}
         </section>
 
         <section className="container mx-auto px-4 pt-20">

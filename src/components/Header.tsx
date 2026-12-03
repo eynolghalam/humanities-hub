@@ -57,6 +57,7 @@ export function Header() {
             <SheetContent side={lang === "en" ? "right" : "left"} className="w-72 overflow-y-auto">
               <SheetHeader><SheetTitle>{t("appName")}</SheetTitle></SheetHeader>
               <div className="mt-6 space-y-6">
+                <Button asChild variant="ghost" className="w-full justify-start gap-3"><Link to="/books" onClick={() => setOpen(false)}><BookOpen className="h-5 w-5" />{t("books")}</Link></Button>
                 {(isAdmin || isTeacher) && (
                   <Link to="/admin" onClick={() => setOpen(false)} className="flex min-h-11 items-center gap-3 rounded-xl bg-primary/10 px-3 font-semibold text-primary">
                     {isAdmin ? <Shield className="h-5 w-5" /> : <GraduationCap className="h-5 w-5" />}
@@ -97,6 +98,7 @@ export function Header() {
         </div>
 
         <nav className="hidden items-center gap-2 md:flex">
+          <Button asChild variant="ghost" size="sm" className="gap-1.5"><Link to="/books"><BookOpen className="h-4 w-4" />{t("books")}</Link></Button>
           <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => requestSignIn(() => navigate({ to: '/ask' }))}><Sparkles className="h-4 w-4" />پاسخ‌یار</Button>
           {user && <StatsBar />}
           {(

@@ -1,5 +1,7 @@
 # Architecture rules
 
+- The public book catalog and homepage share a paginated read query and reusable cover card; sorting stays client-side and book type uses existing book categories to avoid schema changes.
+
 - Book covers use a private Cloud Storage bucket with signed URLs and a database trigger guarding cover-path changes; this enforces cover permissions independently of general book editing.
 - Home-screen installation uses manifest-only metadata and browser-native installation prompts, without an app-shell service worker, because offline support is not requested.
 - Uploaded display images are resized and encoded before storage using shared role-specific presets; originals are not stored to avoid unnecessary storage use.
