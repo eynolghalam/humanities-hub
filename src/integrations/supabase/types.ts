@@ -525,6 +525,7 @@ export type Database = {
       }
       question_replies: {
         Row: {
+          attachments: NonNullable<Json>
           body: string
           created_at: string
           id: string
@@ -534,6 +535,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          attachments?: NonNullable<Json>
           body: string
           created_at?: string
           id?: string
@@ -542,6 +544,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          attachments?: NonNullable<Json>
           body?: string
           created_at?: string
           id?: string
@@ -561,6 +564,7 @@ export type Database = {
       }
       questions: {
         Row: {
+          attachments: NonNullable<Json>
           body: string
           book_id: string | null
           course_id: string | null
@@ -574,6 +578,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          attachments?: NonNullable<Json>
           body: string
           book_id?: string | null
           course_id?: string | null
@@ -586,6 +591,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          attachments?: NonNullable<Json>
           body?: string
           book_id?: string | null
           course_id?: string | null
@@ -851,6 +857,36 @@ export type Database = {
         }
         Relationships: []
       }
+      user_reading_positions: {
+        Row: {
+          lesson_id: string
+          scroll_ratio: number
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          lesson_id: string
+          scroll_ratio?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          lesson_id?: string
+          scroll_ratio?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_reading_positions_lesson_id_fkey"
+            columns: ["lesson_id"]
+            isOneToOne: false
+            referencedRelation: "lessons"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -924,6 +960,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      can_access_question: { Args: { _question_id: string }; Returns: boolean }
       get_exercise_for_grading: {
         Args: { _exercise_id: string }
         Returns: {

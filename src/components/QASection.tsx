@@ -12,6 +12,7 @@ import { toast } from "sonner";
 import DOMPurify from "dompurify";
 import { RichTextEditor } from "@/components/RichTextEditor";
 import { useSignInPrompt } from './SignInPrompt';
+import { AttachmentList, FilePicker, parseAttachments, uploadQAFiles } from './QAAttachments';
 
 const clean = (html: string) => DOMPurify.sanitize(html ?? "", { USE_PROFILES: { html: true } });
 const isEmptyHtml = (html: string) => !html.replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").trim();
@@ -32,6 +33,7 @@ type QuestionRow = {
   lesson_id: string | null;
   book_id: string | null;
   course_id: string | null;
+  attachments: unknown;
 };
 
 type ContextMap = {
@@ -62,6 +64,7 @@ export function QASection({
   const [newTitle, setNewTitle] = useState("");
   const [newBody, setNewBody] = useState("");
   const [open, setOpen] = useState(false);
+  const [newFiles, setNewFiles] = useState<File[]>([]);
 
   const queryKey = ["questions", scopeKey(scope), showAll, isStaff];
 
@@ -71,7 +74,7 @@ export function QASection({
     queryFn: async () => {
       let q = supabase
         .from("questions")
-        .select("id,user_id,title,body,status,created_at,lesson_id,book_id,course_id")
+        .select("id,user_id,title,body,status,created_at,lesson_id,book_id,course_id,attachments")
         .order("created_at", { ascending: false });
       if (!showAll) {
         if (scope.lessonId) q = q.eq("lesson_id", scope.lessonId);
@@ -122,18 +125,23 @@ export function QASection({
   const ask = useMutation({
     mutationFn: async () => {
       if (!user) throw new Error("ابتدا وارد شوید");
-      const { error } = await supabase.from("questions").insert({
+      const { data: created, error } = await supabase.from("questions").insert({
         user_id: user.id,
         title: newTitle.trim(),
         body: newBody.trim(),
         lesson_id: scope.lessonId ?? null,
         book_id: scope.bookId ?? null,
         course_id: scope.courseId ?? null,
-      });
+      }).select("id").single();
       if (error) throw error;
+      if (newFiles.length > 0) {
+        const attachments = await uploadQAFiles(created.id, newFiles);
+        const { error: upErr } = await supabase.from("questions").update({ attachments }).eq("id", created.id);
+        if (upErr) throw upErr;
+      }
     },
     onSuccess: () => {
-      setNewTitle(""); setNewBody(""); setOpen(false);
+      setNewTitle(""); setNewBody(""); setNewFiles([]); setOpen(false);
       toast.success("پرسش شما ثبت شد");
       qc.invalidateQueries({ queryKey: ["questions"] });
     },
@@ -165,6 +173,7 @@ export function QASection({
         <div className="mb-6 space-y-3 rounded-xl border border-border bg-card p-4">
           <Input placeholder="عنوان پرسش" value={newTitle} onChange={e => setNewTitle(e.target.value)} />
           <RichTextEditor value={newBody} onChange={setNewBody} placeholder="متن پرسش خود را بنویسید…" minHeight={110} />
+          <FilePicker files={newFiles} onChange={setNewFiles} />
           <Button
             disabled={!newTitle.trim() || isEmptyHtml(newBody) || ask.isPending}
             onClick={() => ask.mutate()}
@@ -214,6 +223,7 @@ function QuestionThread({
   const qc = useQueryClient();
   const [expanded, setExpanded] = useState(false);
   const [reply, setReply] = useState("");
+  const [replyFiles, setReplyFiles] = useState<File[]>([]);
 
   const { data: replies } = useQuery({
     queryKey: ["question-replies", question.id],
@@ -221,7 +231,7 @@ function QuestionThread({
     queryFn: async () => {
       const { data, error } = await supabase
         .from("question_replies")
-        .select("id,user_id,body,created_at")
+        .select("id,user_id,body,created_at,attachments")
         .eq("question_id", question.id)
         .order("created_at", { ascending: true });
       if (error) throw error;
@@ -232,9 +242,10 @@ function QuestionThread({
   const send = useMutation({
     mutationFn: async () => {
       if (!currentUserId) throw new Error("ابتدا وارد شوید");
+      const attachments = replyFiles.length > 0 ? await uploadQAFiles(question.id, replyFiles) : [];
       const { error } = await supabase
         .from("question_replies")
-        .insert({ question_id: question.id, user_id: currentUserId, body: reply.trim() });
+        .insert({ question_id: question.id, user_id: currentUserId, body: isEmptyHtml(reply) ? "<p>(پیوست)</p>" : reply.trim(), attachments });
       if (error) throw error;
       if (isStaff && question.status === "open") {
         await supabase.from("questions").update({ status: "answered" }).eq("id", question.id);
@@ -242,6 +253,7 @@ function QuestionThread({
     },
     onSuccess: () => {
       setReply("");
+      setReplyFiles([]);
       toast.success("پاسخ ارسال شد");
       qc.invalidateQueries({ queryKey: ["question-replies", question.id] });
       qc.invalidateQueries({ queryKey: ["questions"] });
@@ -316,6 +328,7 @@ function QuestionThread({
       {expanded && (
         <div className="mt-4 space-y-3 border-t border-border pt-4">
           <div className="rich-content text-sm" dangerouslySetInnerHTML={{ __html: clean(question.body) }} />
+          <AttachmentList items={parseAttachments(question.attachments)} />
           {(replies ?? []).map(r => (
             <div
               key={r.id}
@@ -328,6 +341,7 @@ function QuestionThread({
                 {fmt(r.created_at)}
               </div>
               <div className="rich-content" dangerouslySetInnerHTML={{ __html: clean(r.body) }} />
+              <AttachmentList items={parseAttachments(r.attachments)} />
             </div>
           ))}
 
@@ -338,7 +352,8 @@ function QuestionThread({
               placeholder={isStaff ? "پاسخ خود را بنویسید…" : "پیام جدید…"}
               minHeight={90}
             />
-            <Button disabled={isEmptyHtml(reply) || send.isPending} onClick={() => send.mutate()} className="gap-2">
+            <FilePicker files={replyFiles} onChange={setReplyFiles} />
+            <Button disabled={(isEmptyHtml(reply) && replyFiles.length === 0) || send.isPending} onClick={() => send.mutate()} className="gap-2">
               <Send className="h-4 w-4" />
               ارسال
             </Button>

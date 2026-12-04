@@ -64,6 +64,13 @@
       "when": 1794930859339,
       "tag": "0008_public_book_text_reading",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796398788315,
+      "tag": "0009_reading_position_and_qa_attachments",
+      "breakpoints": true
     }
   ]
 }

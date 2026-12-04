@@ -9,6 +9,10 @@ import { ChevronLeft, ChevronRight, FileText, Video, Music, Download, BookOpen, 
 import { ExerciseSection } from "@/components/ExerciseSection";
 import { BreadcrumbNav } from "@/components/BreadcrumbNav";
 import { QASection } from "@/components/QASection";
+import { ReaderSettingsButton } from "@/components/ReaderSettings";
+import { useReaderSettings } from "@/lib/reader-settings";
+import { saveReadingPosition } from "@/lib/reading-position";
+import { useAuth } from "@/lib/auth";
 
 const sanitizeContent = (html: string) => DOMPurify.sanitize(html, { USE_PROFILES: { html: true } });
 const sanitizeEmbed = (html: string) =>
@@ -29,6 +33,8 @@ async function getSignedUrl(bucket: string, path: string) {
 function LessonView() {
   const { lessonId } = Route.useParams();
   const { t, dir } = useI18n();
+  const { user, loading: authLoading } = useAuth();
+  const reader = useReaderSettings();
 
   const { data: lesson } = useQuery({
     queryKey: ["lesson", lessonId],
@@ -46,6 +52,11 @@ function LessonView() {
     if (lesson?.audio_url) getSignedUrl("lesson-audio", lesson.audio_url).then(setAudioUrl);
     if (lesson?.slide_url) getSignedUrl("lesson-slides", lesson.slide_url).then(setSlideUrl);
   }, [lesson]);
+
+  useEffect(() => {
+    if (!lesson || authLoading) return;
+    saveReadingPosition(user?.id ?? null, lesson.id).catch(() => {});
+  }, [lesson, user?.id, authLoading]);
 
   const bookId = lesson?.book_id ?? null;
   const { data: bookInfo } = useQuery({
@@ -95,30 +106,33 @@ function LessonView() {
       )}
 
 
-      <h1 className="mb-8 text-3xl font-extrabold">{lesson.title}</h1>
+      <div className="mb-8 grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
+        <h1 className="min-w-0 text-3xl font-extrabold">{lesson.title}</h1>
+        <ReaderSettingsButton settings={reader.settings} update={reader.update} preloadFont={reader.preloadFont} />
+      </div>
 
       {lesson.original_text && (
         <Section icon={BookOpen} title={t("originalText")}>
-          <div className="rich-content text-foreground leading-loose" dangerouslySetInnerHTML={{ __html: sanitizeContent(lesson.original_text) }} />
+          <div style={reader.style} className="rich-content text-foreground leading-loose" dangerouslySetInnerHTML={{ __html: sanitizeContent(lesson.original_text) }} />
         </Section>
       )}
 
       {lesson.translation && (
         <Section icon={Languages} title={t("translation")}>
-          <div className="rich-content text-foreground leading-loose" dangerouslySetInnerHTML={{ __html: sanitizeContent(lesson.translation) }} />
+          <div style={reader.style} className="rich-content text-foreground leading-loose" dangerouslySetInnerHTML={{ __html: sanitizeContent(lesson.translation) }} />
         </Section>
       )}
 
       {lesson.explanation && (
         <Section icon={Lightbulb} title={t("explanation")}>
-          <div className="rich-content text-foreground leading-loose" dangerouslySetInnerHTML={{ __html: sanitizeContent(lesson.explanation) }} />
+          <div style={reader.style} className="rich-content text-foreground leading-loose" dangerouslySetInnerHTML={{ __html: sanitizeContent(lesson.explanation) }} />
         </Section>
       )}
 
 
       {lesson.content && (
         <Section icon={FileText} title={t("description")}>
-          <div className="rich-content text-foreground" dangerouslySetInnerHTML={{ __html: sanitizeContent(lesson.content) }} />
+          <div style={reader.style} className="rich-content text-foreground" dangerouslySetInnerHTML={{ __html: sanitizeContent(lesson.content) }} />
         </Section>
       )}
 

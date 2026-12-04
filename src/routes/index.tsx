@@ -22,6 +22,7 @@ import {
   Sparkles,
   Users,
 } from "lucide-react";
+import { ContinueReading } from "@/components/ContinueReading";
 import heroDefault from "@/assets/hozatona-hero.jpg";
 import manuscriptsDefault from "@/assets/manuscripts.jpg";
 import studyCircleDefault from "@/assets/study-circle.jpg";
@@ -123,6 +124,7 @@ function Index() {
     <div className="min-h-screen bg-background">
       <Header />
       <main className="pb-28 md:pb-16">
+        <ContinueReading />
         <section className="container mx-auto px-4 pt-5 md:pt-8">
           <div className="relative min-h-[510px] overflow-hidden rounded-lg bg-primary shadow-elegant md:min-h-[560px]">
             <img src={heroImage} alt={get("hero_image_alt", "طلبه در حال مطالعه در کتابخانه حوزوی")} width={1536} height={900} className="absolute inset-0 h-full w-full object-cover object-left" />
