@@ -1,0 +1,20 @@
+@font-face {
+    font-family: 'Samim';
+    src: url('Samim.eot');
+    src: url('./Samim.woff2') format('woff2');
+    font-weight: normal;
+}
+
+@font-face {
+    font-family: 'Samim';
+    src: url('Samim-Bold.eot');
+    src: url('./Samim-Bold.woff2') format('woff2');
+    font-weight: bold;
+}
+
+@font-face {
+    font-family: 'Samim';
+    src: url('Samim-Medium.eot');
+    src: url('./Samim-Medium.woff2') format('woff2');
+    font-weight: 500;
+}

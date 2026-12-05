@@ -1,0 +1,1 @@
+Reading fonts are vendored from https://github.com/rastikerdar/{vazirmatn,sahel-font,shabnam-font,samim-font} and https://github.com/google/fonts/tree/main/ofl. Each folder contains the upstream license and all available font weights. They are loaded on selection, not at page startup.

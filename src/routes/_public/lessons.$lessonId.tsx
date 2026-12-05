@@ -22,6 +22,14 @@ const sanitizeEmbed = (html: string) =>
   });
 
 export const Route = createFileRoute("/_public/lessons/$lessonId")({
+  head: () => ({ meta: [
+    { title: 'مطالعهٔ درس و ترجمه | حوزتنا' },
+    { name: 'description', content: 'مطالعهٔ متن درس، ترجمه و توضیحات با قلم دلخواه در حوزتنا.' },
+    { property: 'og:title', content: 'مطالعهٔ درس و ترجمه | حوزتنا' },
+    { property: 'og:description', content: 'متن و ترجمهٔ دروس علوم حوزوی برای همهٔ خوانندگان.' },
+    { property: 'og:type', content: 'article' },
+    { name: 'twitter:card', content: 'summary_large_image' },
+  ] }),
   component: LessonView,
 });
 
@@ -62,11 +70,12 @@ function LessonView() {
   const { data: bookInfo } = useQuery({
     queryKey: ["lesson-book-nav", bookId],
     queryFn: async () => {
-      const { data: book } = await supabase.from("books").select("id,title,course_id").eq("id", bookId!).single();
+      if (!bookId) return { book: null, course: null, siblings: [] };
+      const { data: book } = await supabase.from("books").select("id,title,course_id").eq("id", bookId).single();
       const { data: siblings } = await supabase
         .from("lessons")
         .select("id,title,sort_order")
-        .eq("book_id", bookId!)
+        .eq("book_id", bookId)
         .order("sort_order");
       const { data: course } = book?.course_id
         ? await supabase.from("courses").select("id,title").eq("id", book.course_id).single()
@@ -113,26 +122,26 @@ function LessonView() {
 
       {lesson.original_text && (
         <Section icon={BookOpen} title={t("originalText")}>
-          <div style={reader.style} className="rich-content text-foreground leading-loose" dangerouslySetInnerHTML={{ __html: sanitizeContent(lesson.original_text) }} />
+          <div style={reader.style} className="reader-content rich-content text-foreground leading-loose" dangerouslySetInnerHTML={{ __html: sanitizeContent(lesson.original_text) }} />
         </Section>
       )}
 
       {lesson.translation && (
         <Section icon={Languages} title={t("translation")}>
-          <div style={reader.style} className="rich-content text-foreground leading-loose" dangerouslySetInnerHTML={{ __html: sanitizeContent(lesson.translation) }} />
+          <div style={reader.style} className="reader-content rich-content text-foreground leading-loose" dangerouslySetInnerHTML={{ __html: sanitizeContent(lesson.translation) }} />
         </Section>
       )}
 
       {lesson.explanation && (
         <Section icon={Lightbulb} title={t("explanation")}>
-          <div style={reader.style} className="rich-content text-foreground leading-loose" dangerouslySetInnerHTML={{ __html: sanitizeContent(lesson.explanation) }} />
+          <div style={reader.style} className="reader-content rich-content text-foreground leading-loose" dangerouslySetInnerHTML={{ __html: sanitizeContent(lesson.explanation) }} />
         </Section>
       )}
 
 
       {lesson.content && (
         <Section icon={FileText} title={t("description")}>
-          <div style={reader.style} className="rich-content text-foreground" dangerouslySetInnerHTML={{ __html: sanitizeContent(lesson.content) }} />
+          <div style={reader.style} className="reader-content rich-content text-foreground" dangerouslySetInnerHTML={{ __html: sanitizeContent(lesson.content) }} />
         </Section>
       )}
 

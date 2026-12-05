@@ -119,3 +119,12 @@ html, body {
 .rich-content ul { list-style: disc; padding-inline-start: 1.5em; margin-bottom: 1em; }
 .rich-content ol { list-style: decimal; padding-inline-start: 1.5em; margin-bottom: 1em; }
 .rich-content a { color: var(--color-primary); text-decoration: underline; }
+
+/* Reading controls override imported content styles without changing the rest of the site. */
+.reader-content, .reader-content * {
+  font-family: var(--reader-font, var(--font-sans)) !important;
+}
+.reader-content { font-size: var(--reader-size, 18px) !important; }
+.reader-content p, .reader-content span, .reader-content li, .reader-content div {
+  font-size: inherit !important;
+}

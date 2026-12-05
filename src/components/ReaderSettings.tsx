@@ -1,3 +1,4 @@
+import { type CSSProperties } from "react";
 import { Type, Minus, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -14,7 +15,7 @@ export function ReaderSettingsButton({ settings, update, preloadFont }: {
       <PopoverTrigger asChild>
         <Button variant="outline" size="sm" className="gap-2"><Type className="h-4 w-4" />قلم و اندازه</Button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-80">
+      <PopoverContent align="end" className="w-80 max-w-[calc(100vw-2rem)]">
         <div className="mb-2 text-sm font-semibold">اندازهٔ متن: {settings.size.toLocaleString("fa-IR")}</div>
         <div className="mb-4 flex items-center gap-2">
           <Button size="icon" variant="ghost" aria-label="کوچک‌تر" onClick={() => update({ size: settings.size - 1 })}><Minus className="h-4 w-4" /></Button>
@@ -24,15 +25,17 @@ export function ReaderSettingsButton({ settings, update, preloadFont }: {
         <div className="mb-2 text-sm font-semibold">قلم</div>
         <div className="grid max-h-64 grid-cols-1 gap-1 overflow-y-auto">
           {READER_FONTS.map(f => (
-            <button
+            <Button
               key={f.id}
               type="button"
+              variant="ghost"
+              aria-pressed={settings.fontId === f.id}
               onClick={() => update({ fontId: f.id })}
-              className={`rounded-lg border px-3 py-2 text-start text-base ${settings.fontId === f.id ? "border-primary bg-primary/10" : "border-border hover:bg-muted"}`}
-              style={f.family !== "inherit" ? { fontFamily: `"${f.family}"` } : undefined}
+              className={`reader-content h-auto justify-start whitespace-normal rounded-lg border px-3 py-2 text-start text-base ${settings.fontId === f.id ? "border-primary bg-primary/10" : "border-border hover:bg-muted"}`}
+              style={{ "--reader-font": f.family !== "inherit" ? `"${f.family}"` : "var(--font-sans)" } as CSSProperties}
             >
               {f.label} — بسم الله الرحمن الرحیم
-            </button>
+            </Button>
           ))}
         </div>
       </PopoverContent>

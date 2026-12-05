@@ -19,3 +19,8 @@
 - [ ] Verify Darsgoftar import after backend environment refresh
 - [x] Redesign the homepage from the supplied reference while preserving theme switching
 - [x] Keep homepage texts and images editable from the admin panel
+
+- [ ] Save and restore last-read lesson and reading position, including existing learners
+- [ ] Attach private images, PDFs and documents to questions and replies
+- [ ] Add ten self-hosted reading fonts with all upstream weights and text-size controls
+- [ ] Verify reading, attachment permissions and mobile controls
