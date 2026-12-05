@@ -4,27 +4,34 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
-export type QAAttachment = { path: string; name: string; type: string; size: number };
+import { optimizeImage } from '@/lib/image-optimization';
+import { fileMime, QA_MAX_FILES, QA_FILE_TYPES, type QAAttachment } from '@/lib/qa-attachment-rules';
+export { parseAttachments } from '@/lib/qa-attachment-rules';
 
-const BUCKET = "qa-attachments";
-export const QA_MAX_FILES = 5;
-export const QA_MAX_BYTES = 10 * 1024 * 1024;
-const ACCEPT = "image/*,application/pdf,.doc,.docx,.txt,.xls,.xlsx,.ppt,.pptx";
-
-export function parseAttachments(v: unknown): QAAttachment[] {
-  return Array.isArray(v) ? (v as QAAttachment[]).filter(a => a && typeof a.path === "string") : [];
+const BUCKET = 'qa-attachments';
+const ACCEPT = Object.keys(QA_FILE_TYPES).map(ext => `.${ext}`).join(',');
+export async function removeQAFiles(items: QAAttachment[]) {
+  if (items.length) await supabase.storage.from(BUCKET).remove(items.map(a => a.path));
 }
-
 export async function uploadQAFiles(questionId: string, files: File[]): Promise<QAAttachment[]> {
+  if (files.length > QA_MAX_FILES) throw new Error('حداکثر ۵ فایل قابل پیوست است');
   const out: QAAttachment[] = [];
-  for (const f of files) {
-    const ext = f.name.includes(".") ? f.name.split(".").pop() : "bin";
-    const path = `${questionId}/${crypto.randomUUID()}.${ext}`;
-    const { error } = await supabase.storage.from(BUCKET).upload(path, f, { contentType: f.type || undefined });
-    if (error) throw new Error(`بارگذاری «${f.name}» انجام نشد`);
-    out.push({ path, name: f.name, type: f.type, size: f.size });
+  try {
+    for (const original of files) {
+      const mime = fileMime(original);
+      const file = mime.startsWith('image/') ? await optimizeImage(original, 'question') : original;
+      const contentType = mime.startsWith('image/') ? file.type : mime;
+      const ext = mime.startsWith('image/') ? 'webp' : original.name.split('.').pop()?.toLowerCase();
+      const path = `${questionId}/${crypto.randomUUID()}.${ext}`;
+      const { error } = await supabase.storage.from(BUCKET).upload(path, file, { contentType });
+      if (error) throw new Error(`بارگذاری «${original.name}» انجام نشد`);
+      out.push({ path, name: original.name.slice(0,255), type: contentType, size: file.size });
+    }
+    return out;
+  } catch (error) {
+    await removeQAFiles(out);
+    throw error;
   }
-  return out;
 }
 
 export function FilePicker({ files, onChange }: { files: File[]; onChange: (f: File[]) => void }) {
@@ -41,8 +48,7 @@ export function FilePicker({ files, onChange }: { files: File[]; onChange: (f: F
         onChange={e => {
           const picked = Array.from(e.target.files ?? []);
           e.target.value = "";
-          const big = picked.find(f => f.size > QA_MAX_BYTES);
-          if (big) { toast.error(`حجم «${big.name}» بیشتر از ۱۰ مگابایت است`); return; }
+          try { picked.forEach(fileMime); } catch (error) { toast.error(error instanceof Error ? error.message : 'فایل معتبر انتخاب کنید'); return; }
           const next = [...files, ...picked].slice(0, QA_MAX_FILES);
           if (files.length + picked.length > QA_MAX_FILES) toast.error("حداکثر ۵ فایل قابل پیوست است");
           onChange(next);
@@ -56,7 +62,7 @@ export function FilePicker({ files, onChange }: { files: File[]; onChange: (f: F
           {files.map((f, i) => (
             <li key={`${f.name}-${i}`} className="inline-flex max-w-full items-center gap-1 rounded-md bg-muted px-2 py-1 text-xs">
               <span className="truncate">{f.name}</span>
-              <button type="button" aria-label="حذف پیوست" onClick={() => onChange(files.filter((_, j) => j !== i))}><X className="h-3 w-3" /></button>
+              <Button size="icon" variant="ghost" className="h-7 w-7" type="button" aria-label="حذف پیوست" onClick={() => onChange(files.filter((_, j) => j !== i))}><X className="h-3 w-3" /></Button>
             </li>
           ))}
         </ul>
@@ -68,18 +74,23 @@ export function FilePicker({ files, onChange }: { files: File[]; onChange: (f: F
 export function AttachmentList({ items }: { items: QAAttachment[] }) {
   if (items.length === 0) return null;
   const open = async (a: QAAttachment) => {
+    // Open synchronously so mobile browsers do not block an async popup.
+    const popup = window.open('about:blank', '_blank');
+    if (popup) popup.opener = null;
     const { data } = await supabase.storage.from(BUCKET).createSignedUrl(a.path, 600);
-    if (data?.signedUrl) window.open(data.signedUrl, "_blank", "noopener");
-    else toast.error("دسترسی به فایل ممکن نشد");
+    if (data?.signedUrl) {
+      if (popup) popup.location.href = data.signedUrl;
+      else window.location.assign(data.signedUrl);
+    } else { popup?.close(); toast.error('دسترسی به فایل ممکن نشد'); }
   };
   return (
     <div className="mt-2 flex flex-wrap gap-2">
       {items.map(a => (
-        <button key={a.path} type="button" onClick={() => open(a)} className="inline-flex max-w-full items-center gap-1 rounded-md border border-border bg-card px-2 py-1 text-xs hover:bg-muted">
+        <Button variant="outline" key={a.path} type="button" onClick={() => open(a)} className="inline-flex max-w-full items-center gap-1 rounded-md border border-border bg-card px-2 py-1 text-xs hover:bg-muted">
           {a.type.startsWith("image/") ? <ImageIcon className="h-3 w-3 shrink-0" /> : <FileText className="h-3 w-3 shrink-0" />}
           <span className="truncate">{a.name}</span>
           <Download className="h-3 w-3 shrink-0" />
-        </button>
+        </Button>
       ))}
     </div>
   );

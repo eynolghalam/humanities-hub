@@ -71,6 +71,13 @@
       "when": 1796398788315,
       "tag": "0009_reading_position_and_qa_attachments",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796436787254,
+      "tag": "0010_validate_reading_positions",
+      "breakpoints": true
     }
   ]
 }

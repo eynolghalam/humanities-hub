@@ -11,7 +11,7 @@ import { BreadcrumbNav } from "@/components/BreadcrumbNav";
 import { QASection } from "@/components/QASection";
 import { ReaderSettingsButton } from "@/components/ReaderSettings";
 import { useReaderSettings } from "@/lib/reader-settings";
-import { saveReadingPosition } from "@/lib/reading-position";
+import { useReadingPosition } from "@/lib/use-reading-position";
 import { useAuth } from "@/lib/auth";
 
 const sanitizeContent = (html: string) => DOMPurify.sanitize(html, { USE_PROFILES: { html: true } });
@@ -22,6 +22,7 @@ const sanitizeEmbed = (html: string) =>
   });
 
 export const Route = createFileRoute("/_public/lessons/$lessonId")({
+  validateSearch: (search: Record<string, unknown>): { resume?: boolean } => ({ resume: search["resume"] === true || search["resume"] === "true" }),
   head: () => ({ meta: [
     { title: 'مطالعهٔ درس و ترجمه | حوزتنا' },
     { name: 'description', content: 'مطالعهٔ متن درس، ترجمه و توضیحات با قلم دلخواه در حوزتنا.' },
@@ -40,6 +41,7 @@ async function getSignedUrl(bucket: string, path: string) {
 
 function LessonView() {
   const { lessonId } = Route.useParams();
+  const { resume } = Route.useSearch();
   const { t, dir } = useI18n();
   const { user, loading: authLoading } = useAuth();
   const reader = useReaderSettings();
@@ -61,10 +63,7 @@ function LessonView() {
     if (lesson?.slide_url) getSignedUrl("lesson-slides", lesson.slide_url).then(setSlideUrl);
   }, [lesson]);
 
-  useEffect(() => {
-    if (!lesson || authLoading) return;
-    saveReadingPosition(user?.id ?? null, lesson.id).catch(() => {});
-  }, [lesson, user?.id, authLoading]);
+  useReadingPosition(user?.id ?? null, lesson?.id, !authLoading && Boolean(lesson), Boolean(resume));
 
   const bookId = lesson?.book_id ?? null;
   const { data: bookInfo } = useQuery({

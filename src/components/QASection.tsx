@@ -12,7 +12,7 @@ import { toast } from "sonner";
 import DOMPurify from "dompurify";
 import { RichTextEditor } from "@/components/RichTextEditor";
 import { useSignInPrompt } from './SignInPrompt';
-import { AttachmentList, FilePicker, parseAttachments, uploadQAFiles } from './QAAttachments';
+import { AttachmentList, FilePicker, parseAttachments, uploadQAFiles, removeQAFiles } from './QAAttachments';
 
 const clean = (html: string) => DOMPurify.sanitize(html ?? "", { USE_PROFILES: { html: true } });
 const isEmptyHtml = (html: string) => !html.replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").trim();
@@ -66,7 +66,7 @@ export function QASection({
   const [open, setOpen] = useState(false);
   const [newFiles, setNewFiles] = useState<File[]>([]);
 
-  const queryKey = ["questions", scopeKey(scope), showAll, isStaff];
+  const queryKey = ["questions", scopeKey(scope), showAll, isStaff, user?.id];
 
   const { data: questions } = useQuery({
     queryKey,
@@ -128,16 +128,21 @@ export function QASection({
       const { data: created, error } = await supabase.from("questions").insert({
         user_id: user.id,
         title: newTitle.trim(),
-        body: newBody.trim(),
+        body: isEmptyHtml(newBody) ? "<p>(پیوست)</p>" : newBody.trim(),
         lesson_id: scope.lessonId ?? null,
         book_id: scope.bookId ?? null,
         course_id: scope.courseId ?? null,
       }).select("id").single();
       if (error) throw error;
-      if (newFiles.length > 0) {
-        const attachments = await uploadQAFiles(created.id, newFiles);
-        const { error: upErr } = await supabase.from("questions").update({ attachments }).eq("id", created.id);
-        if (upErr) throw upErr;
+      try {
+        if (newFiles.length > 0) {
+          const attachments = await uploadQAFiles(created.id, newFiles);
+          const { error: upErr } = await supabase.from('questions').update({ attachments }).eq('id', created.id);
+          if (upErr) { await removeQAFiles(attachments); throw upErr; }
+        }
+      } catch (error) {
+        await supabase.from('questions').delete().eq('id', created.id);
+        throw error;
       }
     },
     onSuccess: () => {
@@ -175,7 +180,7 @@ export function QASection({
           <RichTextEditor value={newBody} onChange={setNewBody} placeholder="متن پرسش خود را بنویسید…" minHeight={110} />
           <FilePicker files={newFiles} onChange={setNewFiles} />
           <Button
-            disabled={!newTitle.trim() || isEmptyHtml(newBody) || ask.isPending}
+            disabled={!newTitle.trim() || (isEmptyHtml(newBody) && newFiles.length === 0) || ask.isPending}
             onClick={() => ask.mutate()}
             className="gap-2"
           >
@@ -246,7 +251,7 @@ function QuestionThread({
       const { error } = await supabase
         .from("question_replies")
         .insert({ question_id: question.id, user_id: currentUserId, body: isEmptyHtml(reply) ? "<p>(پیوست)</p>" : reply.trim(), attachments });
-      if (error) throw error;
+      if (error) { await removeQAFiles(attachments); throw error; }
       if (isStaff && question.status === "open") {
         await supabase.from("questions").update({ status: "answered" }).eq("id", question.id);
       }
